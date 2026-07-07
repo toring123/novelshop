@@ -1,0 +1,75 @@
+# ==========================================
+# 1. SERVER CONFIGURATION
+# ==========================================
+server:
+  port: ${SERVER_PORT:8080} # Lấy từ .env, nếu không có sẽ chạy port 8080
+  servlet:
+    context-path: /api/v1
+
+# ==========================================
+# 2. SPRING CONFIGURATION
+# ==========================================
+spring:
+  application:
+    name: online-bookstore-api
+  
+  profiles:
+    active: ${SPRING_PROFILE:dev}
+
+  # Cấu hình Database
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:bookstore_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    # Ép buộc phải khai báo Username và Password trong file .env, không có fallback
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Cấu hình JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Cấu hình Email
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    # Không để lộ email và app password trong code
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# ==========================================
+# 3. CUSTOM CONFIGURATION (JWT)
+# ==========================================
+application:
+  security:
+    jwt:
+      # Bắt buộc lấy chuỗi mã hóa từ .env
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000} # Mặc định 1 ngày
+      refresh-token:
+        expiration: ${JWT_REFRESH_EXPIRATION:604800000} # Mặc định 7 ngày
+
+# ==========================================
+# 4. SWAGGER & LOGGING
+# ==========================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.bookstore: DEBUG
